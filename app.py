@@ -52,7 +52,9 @@ def get_student_data():
     if not all([name, email, department, semester]):
         flash("Please complete all fields.", "error")
         return None
-
+    if len(name) < 3:
+        flash("Student name must contain at least 3 characters.", "error")
+        return None
     if "@" not in email or "." not in email.split("@")[-1]:
         flash("Please enter a valid email address.", "error")
         return None
