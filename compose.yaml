@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    container_name: studenthub-app
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_PATH: /data/students.db
+    volumes:
+      - student_data:/data
+    restart: unless-stopped
+
+volumes:
+  student_data:
