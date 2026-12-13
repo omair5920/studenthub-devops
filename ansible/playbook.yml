@@ -1,0 +1,32 @@
+---
+- name: Configure StudentHub application environment
+  hosts: studenthub
+  gather_facts: false
+
+  tasks:
+    - name: Create deployment configuration directory
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../deployment-config"
+        state: directory
+        mode: "0755"
+
+    - name: Configure application environment variables
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../.env"
+        content: |
+          APP_PORT=5000
+          DATABASE_PATH=/data/students.db
+          COMPOSE_PROJECT_NAME=studenthub-devops
+        mode: "0600"
+
+    - name: Create deployment instructions file
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../deployment-config/README.txt"
+        content: |
+          StudentHub Deployment Configuration
+          Application: Student Management System
+          Port: 5000
+          Database: SQLite
+          Deployment: Docker Compose
+          Start command: docker compose up -d --build
+        mode: "0644"
