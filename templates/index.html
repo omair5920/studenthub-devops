@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <div class="brand">
+                <div class="logo">S</div>
+
+                <div>
+                    <h2>StudentHub</h2>
+                    <p>Academic Management Portal</p>
+                </div>
+            </div>
+
+            <div class="version">
+                Version 1.0
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="container">
+
+        <section class="page-heading">
+
+            <div>
+                <h1>Student Management System</h1>
+
+                <p>
+                    Register, view and manage student records
+                    from one dashboard.
+                </p>
+            </div>
+
+            <div class="student-count">
+                <span>Total Students</span>
+                <strong>{{ total_students }}</strong>
+            </div>
+
+        </section>
+
+        <!-- Success and Error Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+        <!-- Student Registration Form -->
+        <section class="card">
+
+            <div class="card-header">
+                <h2>Register New Student</h2>
+                <p>Enter the student's information below.</p>
+            </div>
+
+            <form action="{{ url_for('add_student') }}"
+                  method="POST"
+                  class="registration-form">
+
+                <div class="form-group">
+
+                    <label for="name">Full Name</label>
+
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           placeholder="Enter full name"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="student@example.com"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="department">Department</label>
+
+                    <select id="department"
+                            name="department"
+                            required>
+
+                        <option value="">Select department</option>
+
+                        <option>Software Engineering</option>
+                        <option>Computer Science</option>
+                        <option>Artificial Intelligence</option>
+                        <option>Cyber Security</option>
+                        <option>Information Technology</option>
+                        <option>Data Science</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="semester">Semester</label>
+
+                    <select id="semester"
+                            name="semester"
+                            required>
+
+                        <option value="">Select semester</option>
+
+                        {% for number in range(1, 9) %}
+
+                            <option value="{{ number }}">
+                                Semester {{ number }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    + Add Student
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Student Records -->
+        <section class="card">
+
+            <div class="card-header">
+
+                <h2>Student Records</h2>
+
+                <p>View and manage registered students.</p>
+
+            </div>
+
+            {% if students %}
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Full Name</th>
+                                <th>Email Address</th>
+                                <th>Department</th>
+                                <th>Semester</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for student in students %}
+
+                            <!-- Student Information -->
+                            <tr id="view-{{ student['id'] }}">
+
+                                <td>#{{ student['id'] }}</td>
+
+                                <td class="student-name">
+                                    {{ student['name'] }}
+                                </td>
+
+                                <td>{{ student['email'] }}</td>
+
+                                <td>{{ student['department'] }}</td>
+
+                                <td>
+                                    <span class="semester-badge">
+                                        Semester {{ student['semester'] }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="actions">
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-edit"
+                                            data-id="{{ student['id'] }}"
+                                            onclick="editStudent(this.dataset.id)">
+                                            Edit
+                                        </button>
+
+                                        <form
+                                            action="{{ url_for('delete_student', student_id=student['id']) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this student?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-delete">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            <!-- Edit Student Form -->
+                            <tr id="edit-{{ student['id'] }}"
+                                class="edit-row"
+                                hidden>
+
+                                <td colspan="6">
+
+                                    <form
+                                        action="{{ url_for('update_student', student_id=student['id']) }}"
+                                        method="POST"
+                                        class="edit-form">
+
+                                        <div class="form-group">
+
+                                            <label>Full Name</label>
+
+                                            <input type="text"
+                                                   name="name"
+                                                   value="{{ student['name'] }}"
+                                                   required>
+
+                                        </div>
+
+                                        <div class="form-group">
+
+                                            <label>Email</label>
+
+                                            <input type="email"
+                                                   name="email"
+                                                   value="{{ student['email'] }}"
+                                                   required>
+
+                                        </div>
+
+                                        <div class="form-group">
+
+                                            <label>Department</label>
+
+                                            <select name="department" required>
+
+                                                {% for dept in [
+                                                    'Software Engineering',
+                                                    'Computer Science',
+                                                    'Artificial Intelligence',
+                                                    'Cyber Security',
+                                                    'Information Technology',
+                                                    'Data Science'
+                                                ] %}
+
+                                                    <option value="{{ dept }}"
+                                                        {% if student['department'] == dept %}
+                                                            selected
+                                                        {% endif %}>
+
+                                                        {{ dept }}
+
+                                                    </option>
+
+                                                {% endfor %}
+
+                                            </select>
+
+                                        </div>
+
+                                        <div class="form-group">
+
+                                            <label>Semester</label>
+
+                                            <select name="semester" required>
+
+                                                {% for number in range(1, 9) %}
+
+                                                    <option value="{{ number }}"
+                                                        {% if student['semester'] == number %}
+                                                            selected
+                                                        {% endif %}>
+
+                                                        Semester {{ number }}
+
+                                                    </option>
+
+                                                {% endfor %}
+
+                                            </select>
+
+                                        </div>
+
+                                        <div class="actions">
+
+                                            <button type="submit"
+                                                    class="btn btn-primary">
+                                                Update
+                                            </button>
+
+                                            <button type="button"
+                                                    class="btn btn-cancel"
+                                                    data-id="{{ student['id'] }}"
+                                                    onclick="cancelEdit(this.dataset.id)">
+                                                Cancel
+                                            </button>
+
+                                        </div>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <!-- Empty State -->
+                <div class="empty-state">
+
+                    <div class="empty-icon">+</div>
+
+                    <h3>No students registered yet</h3>
+
+                    <p>
+                        Add your first student using the
+                        registration form above.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>
+                StudentHub &copy; 2026 |
+                DevOps Assignment 2 |
+                Version 1.0
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- JavaScript for Edit and Cancel Buttons -->
+    <script>
+
+        function editStudent(id) {
+            document.getElementById("view-" + id).hidden = true;
+            document.getElementById("edit-" + id).hidden = false;
+        }
+
+        function cancelEdit(id) {
+            document.getElementById("edit-" + id).hidden = true;
+            document.getElementById("view-" + id).hidden = false;
+        }
+
+    </script>
+
+</body>
+
+</html>
